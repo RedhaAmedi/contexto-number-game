@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contexto Number Game</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #2c2c3e;
+      --shadow-dark: #1a1a28;
+      --shadow-light: #3e3e56;
+      --accent: #a78bfa;
+      --text: #c9c9e0;
+      --text-muted: #7070a0;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: var(--bg);
+      border-radius: 24px;
+      padding: 36px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 10px 10px 24px var(--shadow-dark), -10px -10px 24px var(--shadow-light);
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .stat {
+      flex: 1;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: inset 4px 4px 10px var(--shadow-dark), inset -4px -4px 10px var(--shadow-light);
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      background: var(--bg);
+      border: none;
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 1rem;
+      padding: 12px 16px;
+      outline: none;
+      box-shadow: inset 4px 4px 10px var(--shadow-dark), inset -4px -4px 10px var(--shadow-light);
+      transition: box-shadow 0.2s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    input[type="number"]:focus {
+      box-shadow: inset 4px 4px 10px var(--shadow-dark), inset -4px -4px 10px var(--shadow-light), 0 0 0 2px var(--accent);
+    }
+
+    input[type="number"]:disabled {
+      opacity: 0.45;
+    }
+
+    button {
+      background: var(--bg);
+      color: var(--accent);
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 5px 5px 12px var(--shadow-dark), -5px -5px 12px var(--shadow-light);
+      transition: box-shadow 0.15s, color 0.15s;
+    }
+
+    button:hover {
+      box-shadow: 7px 7px 16px var(--shadow-dark), -7px -7px 16px var(--shadow-light);
+      color: #c4b5fd;
+    }
+
+    button:active {
+      box-shadow: inset 3px 3px 8px var(--shadow-dark), inset -3px -3px 8px var(--shadow-light);
+    }
+
+    button:disabled {
+      box-shadow: inset 3px 3px 8px var(--shadow-dark), inset -3px -3px 8px var(--shadow-light);
+      color: var(--text-muted);
+      cursor: default;
+    }
+
+    .error {
+      font-size: 0.8rem;
+      color: #f87171;
+      margin-bottom: 16px;
+      min-height: 18px;
+      padding-left: 4px;
+    }
+
+    .ranking-title {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+      padding-left: 4px;
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .ranking-list::-webkit-scrollbar { width: 4px; }
+    .ranking-list::-webkit-scrollbar-track { background: transparent; }
+    .ranking-list::-webkit-scrollbar-thumb { background: var(--shadow-dark); border-radius: 4px; }
+
+    .ranking-item {
+      display: flex;
+      align-items: center;
+      border-radius: 12px;
+      padding: 10px 16px;
+      box-shadow: 4px 4px 10px var(--shadow-dark), -4px -4px 10px var(--shadow-light);
+    }
+
+    .rank-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      width: 30px;
+      flex-shrink: 0;
+    }
+
+    .rank-badge.gold   { color: #fbbf24; }
+    .rank-badge.silver { color: #9ca3af; }
+    .rank-badge.bronze { color: #cd7c3a; }
+
+    .guess-number {
+      font-size: 1rem;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .heat-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-align: right;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .heat-label.freezing { color: #93c5fd; }
+    .heat-label.cold     { color: #60a5fa; }
+    .heat-label.warm     { color: #fbbf24; }
+    .heat-label.hot      { color: #f97316; }
+    .heat-label.burning  { color: #ef4444; }
+
+    .win-banner {
+      display: none;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 24px;
+      box-shadow: inset 4px 4px 10px var(--shadow-dark), inset -4px -4px 10px var(--shadow-light);
+    }
+
+    .win-banner.show { display: block; }
+
+    .win-banner p {
+      color: #6ee7b7;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .restart-btn {
+      color: #6ee7b7;
+      width: 100%;
+    }
+
+    .restart-btn:hover { color: #a7f3d0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Contexto Number Game</h1>
+    <p class="subtitle">Guess the secret number between 1 and 100</p>
+
+    <div class="win-banner" id="winBanner">
+      <p id="winMessage"></p>
+      <button class="restart-btn" onclick="restart()">Play Again</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Attempts</div>
+        <div class="stat-value" id="attempts">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Best Guess</div>
+        <div class="stat-value" id="bestGuess">—</div>
+      </div>
+    </div>
+
+    <div class="input-row">
+      <input id="guessInput" type="number" min="1" max="100" placeholder="Enter 1–100" />
+      <button id="guessBtn" onclick="submitGuess()">Guess</button>
+    </div>
+    <div class="error" id="error"></div>
+
+    <div id="rankingSection" style="display:none">
+      <div class="ranking-title">Ranking (closest first)</div>
+      <div class="ranking-list" id="rankingList"></div>
+    </div>
+  </div>
+
+  <script>
+    let secret = randomInt(1, 100);
+    let attempts = 0;
+    let guesses = []; // {value, distance}
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    document.getElementById('guessInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') submitGuess();
+    });
+
+    function submitGuess() {
+      const input = document.getElementById('guessInput');
+      const raw = input.value.trim();
+      const errorEl = document.getElementById('error');
+
+      const val = parseInt(raw, 10);
+      if (!raw || isNaN(val) || val < 1 || val > 100) {
+        errorEl.textContent = 'Please enter a number between 1 and 100.';
+        return;
+      }
+      errorEl.textContent = '';
+
+      attempts++;
+      const distance = Math.abs(secret - val);
+      guesses.push({ value: val, distance });
+      guesses.sort((a, b) => a.distance - b.distance);
+
+      document.getElementById('attempts').textContent = attempts;
+
+      if (distance === 0) {
+        document.getElementById('bestGuess').textContent = val;
+        showWin();
+      } else {
+        document.getElementById('bestGuess').textContent = guesses[0].value;
+        renderRanking();
+      }
+
+      input.value = '';
+      input.focus();
+    }
+
+    function heatLabel(distance) {
+      if (distance <= 5)  return { text: 'Burning!', cls: 'burning' };
+      if (distance <= 15) return { text: 'Hot',      cls: 'hot' };
+      if (distance <= 30) return { text: 'Warm',     cls: 'warm' };
+      if (distance <= 50) return { text: 'Cold',     cls: 'cold' };
+      return               { text: 'Freezing',  cls: 'freezing' };
+    }
+
+    function renderRanking() {
+      const section = document.getElementById('rankingSection');
+      const list = document.getElementById('rankingList');
+      section.style.display = 'block';
+      list.innerHTML = '';
+
+      const badgeClasses = ['gold', 'silver', 'bronze'];
+
+      guesses.forEach((g, i) => {
+        const heat = heatLabel(g.distance);
+        const item = document.createElement('div');
+        item.className = 'ranking-item';
+        item.innerHTML = `
+          <span class="rank-badge ${badgeClasses[i] || ''}">#${i + 1}</span>
+          <span class="guess-number">${g.value}</span>
+          <span class="heat-label ${heat.cls}">${heat.text}</span>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function showWin() {
+      document.getElementById('guessBtn').disabled = true;
+      document.getElementById('guessInput').disabled = true;
+      renderRanking();
+      const banner = document.getElementById('winBanner');
+      document.getElementById('winMessage').textContent =
+        `You got it! The number was ${secret}. Solved in ${attempts} attempt${attempts !== 1 ? 's' : ''}.`;
+      banner.classList.add('show');
+    }
+
+    function restart() {
+      secret = randomInt(1, 100);
+      attempts = 0;
+      guesses = [];
+      document.getElementById('attempts').textContent = '0';
+      document.getElementById('bestGuess').textContent = '—';
+      document.getElementById('rankingList').innerHTML = '';
+      document.getElementById('rankingSection').style.display = 'none';
+      document.getElementById('winBanner').classList.remove('show');
+      document.getElementById('guessBtn').disabled = false;
+      const input = document.getElementById('guessInput');
+      input.disabled = false;
+      input.value = '';
+      input.focus();
+      document.getElementById('error').textContent = '';
+    }
+  </script>
+</body>
+</html>
